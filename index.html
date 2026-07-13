@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#171717" />
+  <meta name="description" content="Persönliche, offline-fähige Trainings-App für den 12-Wochen-Hybridplan." />
+  <title>Hajar Training</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark" aria-hidden="true">HT</div>
+        <div>
+          <p class="eyebrow">12-Wochen Hybridplan</p>
+          <h1>Hajar Training</h1>
+        </div>
+      </div>
+      <button class="icon-button" id="installButton" hidden aria-label="App installieren" title="App installieren">
+        <span aria-hidden="true">↓</span>
+      </button>
+    </header>
+
+    <main id="app" class="main-content" tabindex="-1">
+      <section id="view-home" class="view is-active" data-view="home" aria-labelledby="home-title">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <p class="eyebrow">Dein nächster Schritt</p>
+            <h2 id="home-title">Heute sauber trainieren. Fortschritt automatisch steuern.</h2>
+            <p>Gewicht, Wiederholungen und RIR eintragen. Die App empfiehlt dir direkt das Gewicht für den nächsten Satz und startet auf Wunsch den Pausentimer.</p>
+          </div>
+          <div class="week-control">
+            <label for="weekSelect">Aktuelle Woche</label>
+            <select id="weekSelect" aria-label="Aktuelle Trainingswoche"></select>
+            <span id="phaseBadge" class="phase-badge"></span>
+          </div>
+        </div>
+
+        <section class="section-block" aria-labelledby="today-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Tagesplan</p>
+              <h2 id="today-heading">Heute</h2>
+            </div>
+            <button class="text-button" data-action="choose-workout">Andere Einheit</button>
+          </div>
+          <article id="todayWorkoutCard" class="today-card"></article>
+        </section>
+
+        <section class="stats-grid" aria-label="Trainingsstatistik">
+          <article class="stat-card">
+            <span class="stat-label">Einheiten diese Woche</span>
+            <strong id="statSessions">0</strong>
+            <span class="stat-meta">von 5 geplant</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Arbeitssätze</span>
+            <strong id="statSets">0</strong>
+            <span class="stat-meta">diese Woche</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Trainingsvolumen</span>
+            <strong id="statVolume">0 kg</strong>
+            <span class="stat-meta">Gewicht × Wiederholungen</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Knie-Status</span>
+            <strong id="statKnee">–</strong>
+            <span class="stat-meta">letzter Eintrag</span>
+          </article>
+        </section>
+
+        <section class="section-block" aria-labelledby="readiness-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Vor dem Training</p>
+              <h2 id="readiness-heading">Bereitschaftscheck</h2>
+            </div>
+          </div>
+          <div class="readiness-card">
+            <div class="field-grid three">
+              <label class="field">
+                <span>Schlaf / Erholung</span>
+                <select id="readinessRecovery">
+                  <option value="5">5 – sehr gut</option>
+                  <option value="4">4 – gut</option>
+                  <option value="3" selected>3 – mittel</option>
+                  <option value="2">2 – schwach</option>
+                  <option value="1">1 – sehr schwach</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Knieschmerz vor Training</span>
+                <select id="readinessPain">
+                  <option value="0" selected>0 / 10</option>
+                  <option value="1">1 / 10</option>
+                  <option value="2">2 / 10</option>
+                  <option value="3">3 / 10</option>
+                  <option value="4">4 / 10</option>
+                  <option value="5">5 / 10</option>
+                  <option value="6">6 / 10</option>
+                  <option value="7">7 / 10</option>
+                  <option value="8">8 / 10</option>
+                  <option value="9">9 / 10</option>
+                  <option value="10">10 / 10</option>
+                </select>
+              </label>
+              <label class="check-field">
+                <input type="checkbox" id="readinessRedFlag" />
+                <span>
+                  <strong>Stoppsignal vorhanden</strong>
+                  <small>Neue Schwellung, Blockieren oder Wegknicken</small>
+                </span>
+              </label>
+            </div>
+            <div id="readinessAdvice" class="advice-box neutral"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="view-workout" class="view" data-view="workout" aria-labelledby="workout-title">
+        <div class="workout-header">
+          <button class="back-button" data-nav="home" aria-label="Zurück zur Übersicht">←</button>
+          <div>
+            <p id="workout-day" class="eyebrow"></p>
+            <h2 id="workout-title"></h2>
+            <p id="workout-focus" class="muted"></p>
+          </div>
+          <button class="outline-button compact" id="endWorkoutButton">Training beenden</button>
+        </div>
+
+        <div id="activeSessionBanner" class="session-banner"></div>
+        <div id="exerciseList" class="exercise-list"></div>
+
+        <section class="finish-card" id="finishCard" hidden>
+          <p class="eyebrow">Einheit abschließen</p>
+          <h3>Wie reagiert dein Knie?</h3>
+          <div class="field-grid three">
+            <label class="field">
+              <span>Max. Schmerz</span>
+              <select id="finishPain"></select>
+            </label>
+            <label class="field">
+              <span>Schwellung direkt danach</span>
+              <select id="finishSwelling">
+                <option value="no">Nein</option>
+                <option value="yes">Ja</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Gesamteindruck</span>
+              <select id="finishFeeling">
+                <option value="great">Sehr gut</option>
+                <option value="good" selected>Gut</option>
+                <option value="okay">Okay</option>
+                <option value="poor">Schlecht</option>
+              </select>
+            </label>
+          </div>
+          <label class="field full-width">
+            <span>Notiz zur Einheit</span>
+            <textarea id="finishNote" rows="3" placeholder="Technik, Beschwerden, Besonderheiten …"></textarea>
+          </label>
+          <button class="primary-button full" id="saveWorkoutButton">Einheit speichern</button>
+        </section>
+      </section>
+
+      <section id="view-plan" class="view" data-view="plan" aria-labelledby="plan-title">
+        <div class="page-heading">
+          <p class="eyebrow">Dein kompletter Plan</p>
+          <h2 id="plan-title">Wochenstruktur</h2>
+          <p>Vier Krafttage, ein Cardio- und Mobility-Tag. Die Satzanzahl wird automatisch an die aktuelle Phase angepasst.</p>
+        </div>
+        <div id="planGrid" class="plan-grid"></div>
+        <section class="section-block">
+          <div class="phase-card">
+            <p class="eyebrow">Phasenlogik</p>
+            <div id="phaseTimeline" class="phase-timeline"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="view-history" class="view" data-view="history" aria-labelledby="history-title">
+        <div class="page-heading">
+          <p class="eyebrow">Deine Daten</p>
+          <h2 id="history-title">Verlauf</h2>
+          <p>Alle Einheiten bleiben lokal auf deinem Gerät gespeichert.</p>
+        </div>
+        <div class="history-toolbar">
+          <select id="historyFilter" aria-label="Verlauf filtern">
+            <option value="all">Alle Einheiten</option>
+            <option value="torsoA">Torso A</option>
+            <option value="limbsA">Limbs A</option>
+            <option value="cardio">Cardio + Mobility</option>
+            <option value="torsoB">Torso B</option>
+            <option value="limbsB">Limbs B</option>
+          </select>
+          <button class="outline-button compact" id="exportCsvButton">CSV exportieren</button>
+        </div>
+        <section class="chart-card">
+          <div class="section-heading tight">
+            <div>
+              <p class="eyebrow">Letzte 8 Einheiten</p>
+              <h3>Volumenentwicklung</h3>
+            </div>
+          </div>
+          <div id="volumeChart" class="volume-chart" aria-label="Diagramm der Volumenentwicklung"></div>
+        </section>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <section id="view-timer" class="view" data-view="timer" aria-labelledby="timer-title">
+        <div class="page-heading center">
+          <p class="eyebrow">Pausentimer</p>
+          <h2 id="timer-title">Erholen. Dann sauber weiter.</h2>
+        </div>
+        <div class="timer-page-card">
+          <div id="bigTimer" class="big-timer">02:00</div>
+          <div class="timer-presets" role="group" aria-label="Timer-Voreinstellungen">
+            <button data-timer-seconds="60">1:00</button>
+            <button data-timer-seconds="75">1:15</button>
+            <button data-timer-seconds="90">1:30</button>
+            <button data-timer-seconds="120">2:00</button>
+            <button data-timer-seconds="150">2:30</button>
+            <button data-timer-seconds="180">3:00</button>
+          </div>
+          <div class="timer-controls">
+            <button class="outline-button" id="timerResetButton">Zurücksetzen</button>
+            <button class="primary-button" id="timerToggleButton">Start</button>
+            <button class="outline-button" id="timerPlusButton">+ 30 Sek.</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view" data-view="settings" aria-labelledby="settings-title">
+        <div class="page-heading">
+          <p class="eyebrow">Anpassen & sichern</p>
+          <h2 id="settings-title">Einstellungen</h2>
+        </div>
+        <div class="settings-stack">
+          <section class="settings-card">
+            <h3>Gewichtssteigerung</h3>
+            <div class="field-grid two">
+              <label class="field">
+                <span>Oberkörper – kleinster Schritt</span>
+                <input id="upperIncrement" type="number" min="0.25" step="0.25" value="1" />
+                <small>kg pro Eingabe, z. B. pro Kurzhantel oder am Stack</small>
+              </label>
+              <label class="field">
+                <span>Unterkörper – kleinster Schritt</span>
+                <input id="lowerIncrement" type="number" min="0.5" step="0.5" value="2.5" />
+                <small>kg pro Eingabe</small>
+              </label>
+            </div>
+          </section>
+          <section class="settings-card">
+            <h3>Timer</h3>
+            <label class="toggle-row">
+              <span>
+                <strong>Timer nach jedem Satz starten</strong>
+                <small>Verwendet die im Plan hinterlegte Pause.</small>
+              </span>
+              <input id="autoTimer" type="checkbox" checked />
+            </label>
+            <label class="toggle-row">
+              <span>
+                <strong>Vibration am Ende</strong>
+                <small>Nur auf unterstützten Smartphones.</small>
+              </span>
+              <input id="vibrationSetting" type="checkbox" checked />
+            </label>
+            <label class="toggle-row">
+              <span>
+                <strong>Signalton am Ende</strong>
+                <small>Kurzer Ton, sofern der Browser Audio erlaubt.</small>
+              </span>
+              <input id="soundSetting" type="checkbox" checked />
+            </label>
+          </section>
+          <section class="settings-card">
+            <h3>Daten</h3>
+            <div class="button-stack">
+              <button class="outline-button full" id="exportJsonButton">Backup als JSON exportieren</button>
+              <label class="outline-button full file-button">
+                Backup importieren
+                <input id="importJsonInput" type="file" accept="application/json" hidden />
+              </label>
+              <a class="outline-button full link-button" href="Trainingsplan.pdf" target="_blank" rel="noopener">Originalen Trainingsplan öffnen</a>
+              <button class="danger-button full" id="resetDataButton">Alle Trainingsdaten löschen</button>
+            </div>
+          </section>
+          <section class="settings-card install-help">
+            <h3>Auf dem Handy installieren</h3>
+            <p><strong>Android / Chrome:</strong> Menü öffnen → „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p>
+            <p><strong>iPhone / Safari:</strong> Teilen-Symbol → „Zum Home-Bildschirm“.</p>
+            <p>Danach funktioniert die App auch offline. Deine Daten bleiben lokal auf deinem Gerät.</p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Hauptnavigation">
+      <button class="nav-item is-active" data-nav="home"><span aria-hidden="true">⌂</span><span>Heute</span></button>
+      <button class="nav-item" data-nav="plan"><span aria-hidden="true">▦</span><span>Plan</span></button>
+      <button class="nav-item" data-nav="history"><span aria-hidden="true">↗</span><span>Verlauf</span></button>
+      <button class="nav-item" data-nav="timer"><span aria-hidden="true">◷</span><span>Timer</span></button>
+      <button class="nav-item" data-nav="settings"><span aria-hidden="true">⚙</span><span>Optionen</span></button>
+    </nav>
+  </div>
+
+  <dialog id="workoutChooser" class="chooser-dialog">
+    <form method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">Einheit auswählen</p>
+          <h2>Was trainierst du?</h2>
+        </div>
+        <button class="icon-button" value="cancel" aria-label="Schließen">×</button>
+      </div>
+      <div id="workoutChooserList" class="chooser-list"></div>
+    </form>
+  </dialog>
+
+  <div id="timerDock" class="timer-dock" hidden>
+    <button id="timerDockButton" class="timer-dock-main">
+      <span class="timer-dock-label">Pause</span>
+      <strong id="timerDockValue">02:00</strong>
+    </button>
+    <button id="timerDockClose" class="timer-dock-close" aria-label="Timer schließen">×</button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
